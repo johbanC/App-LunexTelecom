@@ -259,6 +259,20 @@ class ImageRequestFlowTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_the_share_message_fits_in_a_single_sms(): void
+    {
+        // Worst case: the production link on the Hostinger subdomain (47 characters + the 36-character uuid).
+        config(['app.url' => 'https://jolly-gold-crow-16.hostingersite.com']);
+        url()->forceRootUrl('https://jolly-gold-crow-16.hostingersite.com');
+
+        $req = $this->makeRequest();
+        $message = $req->shareMessage();
+
+        $this->assertLessThanOrEqual(160, mb_strlen($message), "Message is too long for one SMS: {$message}");
+        $this->assertStringEndsWith($req->publicUrl(), $message);
+        $this->assertTrue(mb_check_encoding($message, 'ASCII'), 'Non-ASCII characters push an SMS to 70 characters per part.');
+    }
+
     public function test_agent_can_download_zip_and_delete_an_image(): void
     {
         $agent = User::factory()->create();

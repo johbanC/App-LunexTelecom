@@ -85,11 +85,13 @@ class ImageRequest extends Model
         return route('public.show', $this->uuid);
     }
 
-    /** Text the agent copies and sends to the customer. The page itself lets them pick their language. */
+    /**
+     * Text the agent copies and sends to the customer, short enough for a single SMS (160 characters
+     * including the link). The page itself lets them pick their language.
+     */
     public function shareMessage(): string
     {
-        return 'Hello! To help you with your case, please upload photos or a short video of the error or the screen using this secure link: '
-            .$this->publicUrl();
+        return 'Lunex Support: please send photos or a video of the error here: '.$this->publicUrl();
     }
 
     public function remainingSlots(): int
