@@ -8,13 +8,14 @@ ni con el sistema de tickets.
 
 ## Cómo funciona
 
-1. Un agente entra al panel (`/login`) y crea una **Nueva solicitud** con ID del cliente, número de ticket, idioma
-   (English / हिन्दी / Español), vigencia del enlace e instrucción opcional.
-2. Copia el enlace (o el mensaje ya redactado en el idioma del cliente, o lo envía por SMS).
-3. El cliente abre `/e/{uuid}` en su celular, toma o elige fotos, escribe una nota opcional y envía.
+1. Un agente entra al panel (`/login`) y crea una **Nueva solicitud** con ID del cliente, número de ticket, vigencia del
+   enlace e instrucción opcional.
+2. Copia el enlace (o el mensaje ya redactado).
+3. El cliente abre `/e/{uuid}` en su celular (la página se abre en el idioma de su navegador si es English, हिन्दी o
+   Español, y él puede cambiarlo arriba), toma o elige fotos, escribe una nota opcional y envía.
 4. La solicitud pasa a **Recibida** y el agente ve las imágenes, puede descargarlas (una a una o en ZIP) o borrarlas.
 
-Estados: Pendiente · Recibida · Expirada · Cancelada. El listado filtra por estado y busca por ticket, ID o nombre.
+Estados: Pendiente · Recibida · Expirada · Cancelada. El listado filtra por estado y busca por ticket o ID del cliente.
 
 ## Puesta en marcha
 

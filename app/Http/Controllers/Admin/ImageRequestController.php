@@ -44,20 +44,14 @@ class ImageRequestController extends Controller
         $data = $request->validate([
             'customer_id' => ['required', 'string', 'max:100'],
             'ticket_number' => ['required', 'string', 'max:50'],
-            'customer_name' => ['nullable', 'string', 'max:150'],
-            'customer_phone' => ['nullable', 'string', 'max:30'],
             'note' => ['nullable', 'string', 'max:500'],
-            'locale' => ['required', Rule::in(array_keys(ImageRequest::LOCALES))],
             'expires_in_days' => ['required', 'integer', Rule::in([1, 3, 7, 14, 30])],
         ]);
 
         $imageRequest = ImageRequest::create([
             'customer_id' => trim($data['customer_id']),
             'ticket_number' => trim($data['ticket_number']),
-            'customer_name' => $data['customer_name'] ?? null,
-            'customer_phone' => $data['customer_phone'] ?? null,
             'note' => $data['note'] ?? null,
-            'locale' => $data['locale'],
             'status' => ImageRequest::STATUS_PENDING,
             'expires_at' => now()->addDays((int) $data['expires_in_days']),
             'created_by' => $request->user()->id,

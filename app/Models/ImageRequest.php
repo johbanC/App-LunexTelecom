@@ -23,8 +23,8 @@ class ImageRequest extends Model
     public const LOCALES = ['en' => 'English', 'hi' => 'हिन्दी', 'es' => 'Español'];
 
     protected $fillable = [
-        'customer_id', 'ticket_number', 'customer_name', 'customer_phone',
-        'note', 'customer_note', 'locale', 'status', 'expires_at', 'received_at', 'created_by',
+        'customer_id', 'ticket_number',
+        'note', 'customer_note', 'status', 'expires_at', 'received_at', 'created_by',
     ];
 
     protected function casts(): array
@@ -82,16 +82,11 @@ class ImageRequest extends Model
         return route('public.show', $this->uuid);
     }
 
-    /** Text the agent copies and sends to the customer, in the customer's language. */
+    /** Text the agent copies and sends to the customer. The page itself lets them pick their language. */
     public function shareMessage(): string
     {
-        $messages = [
-            'en' => 'Hello! To help you with your case, please upload photos of the error or the screen using this secure link: ',
-            'es' => '¡Hola! Para ayudarte con tu caso, sube las fotos del error o de la pantalla en este enlace seguro: ',
-            'hi' => 'नमस्ते! आपकी मदद के लिए, कृपया इस सुरक्षित लिंक पर त्रुटि या स्क्रीन की फोटो अपलोड करें: ',
-        ];
-
-        return ($messages[$this->locale] ?? $messages['en']).$this->publicUrl();
+        return 'Hello! To help you with your case, please upload photos of the error or the screen using this secure link: '
+            .$this->publicUrl();
     }
 
     public function remainingSlots(): int
@@ -110,9 +105,7 @@ class ImageRequest extends Model
 
         return $query->where(function (Builder $q) use ($like) {
             $q->where('ticket_number', 'like', $like)
-                ->orWhere('customer_id', 'like', $like)
-                ->orWhere('customer_name', 'like', $like)
-                ->orWhere('customer_phone', 'like', $like);
+                ->orWhere('customer_id', 'like', $like);
         });
     }
 

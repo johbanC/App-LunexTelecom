@@ -25,10 +25,6 @@
                     <div class="mt-3 flex flex-wrap gap-2">
                         <button type="button" data-copy="#link" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700">Copiar enlace</button>
                         <button type="button" data-copy-text="{{ $req->shareMessage() }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">Copiar mensaje</button>
-                        @if ($req->customer_phone)
-                            <a href="sms:{{ preg_replace('/[^\d+]/', '', $req->customer_phone) }}?&body={{ rawurlencode($req->shareMessage()) }}"
-                               class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">Enviar por SMS</a>
-                        @endif
                     </div>
                     <p class="mt-3 text-xs text-slate-500">Vence el {{ $req->expires_at->format('d/m/Y H:i') }} ({{ $req->expires_at->diffForHumans() }}).</p>
                 @else
@@ -57,9 +53,6 @@
                 <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Datos</h2>
                 <dl class="space-y-2 text-sm">
                     <div class="flex justify-between gap-4"><dt class="text-slate-500">ID del cliente</dt><dd class="font-medium">{{ $req->customer_id }}</dd></div>
-                    <div class="flex justify-between gap-4"><dt class="text-slate-500">Nombre</dt><dd>{{ $req->customer_name ?: '—' }}</dd></div>
-                    <div class="flex justify-between gap-4"><dt class="text-slate-500">Teléfono</dt><dd>{{ $req->customer_phone ?: '—' }}</dd></div>
-                    <div class="flex justify-between gap-4"><dt class="text-slate-500">Idioma</dt><dd>{{ \App\Models\ImageRequest::LOCALES[$req->locale] ?? $req->locale }}</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-slate-500">Creada</dt><dd>{{ $req->created_at->format('d/m/Y H:i') }}</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-slate-500">Por</dt><dd>{{ $req->creator?->name }}</dd></div>
                     @if ($req->received_at)

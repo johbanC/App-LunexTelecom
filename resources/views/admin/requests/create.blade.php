@@ -27,24 +27,6 @@
                     @error('ticket_number') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="customer_name" class="mb-1 block text-sm font-medium">Nombre del cliente</label>
-                    <input id="customer_name" name="customer_name" value="{{ old('customer_name') }}" maxlength="150" class="{{ $input }}">
-                    @error('customer_name') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="customer_phone" class="mb-1 block text-sm font-medium">Teléfono</label>
-                    <input id="customer_phone" name="customer_phone" value="{{ old('customer_phone') }}" maxlength="30" inputmode="tel" class="{{ $input }}">
-                    @error('customer_phone') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="locale" class="mb-1 block text-sm font-medium">Idioma de la página del cliente</label>
-                    <select id="locale" name="locale" class="{{ $input }}">
-                        @foreach (\App\Models\ImageRequest::LOCALES as $code => $name)
-                            <option value="{{ $code }}" @selected(old('locale', 'en') === $code)>{{ $name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
                     <label for="expires_in_days" class="mb-1 block text-sm font-medium">El enlace vence en</label>
                     <select id="expires_in_days" name="expires_in_days" class="{{ $input }}">
                         @foreach ([1 => '1 día', 3 => '3 días', 7 => '7 días', 14 => '14 días', 30 => '30 días'] as $days => $label)
@@ -58,7 +40,7 @@
                 <label for="note" class="mb-1 block text-sm font-medium">Instrucción para el cliente</label>
                 <textarea id="note" name="note" rows="3" maxlength="500" class="{{ $input }}"
                           placeholder="Ej.: Please send a photo of the error message and of the back label of the device.">{{ old('note') }}</textarea>
-                <p class="mt-1 text-xs text-slate-500">Se muestra tal cual en la página del cliente. Escríbela en el idioma que elegiste arriba.</p>
+                <p class="mt-1 text-xs text-slate-500">Se muestra tal cual, sin traducir, en la página del cliente. El cliente elige su idioma en la página; si no estás seguro, escríbela en inglés.</p>
                 @error('note') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
             </div>
 

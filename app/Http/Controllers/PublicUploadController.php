@@ -17,7 +17,7 @@ class PublicUploadController extends Controller
     public function show(Request $request, string $uuid)
     {
         $imageRequest = ImageRequest::where('uuid', $uuid)->firstOrFail();
-        $this->applyLocale($request, $imageRequest);
+        $this->applyLocale($request);
 
         if ($imageRequest->status === ImageRequest::STATUS_CANCELLED) {
             return response()->view('public.unavailable', ['reason' => 'cancelled'], 410);
@@ -39,7 +39,7 @@ class PublicUploadController extends Controller
 
     public function store(Request $request, string $uuid): JsonResponse
     {
-        $this->applyLocale($request, ImageRequest::where('uuid', $uuid)->firstOrFail());
+        $this->applyLocale($request);
 
         return DB::transaction(function () use ($request, $uuid) {
             // Lock the row so two parallel uploads can't both slip past the file limit.
@@ -93,11 +93,17 @@ class PublicUploadController extends Controller
         });
     }
 
-    private function applyLocale(Request $request, ImageRequest $imageRequest): void
+    /**
+     * The customer picks the language on the page (?lang=). Without a choice, use the language
+     * of their browser if we support it, otherwise English.
+     */
+    private function applyLocale(Request $request): void
     {
-        $lang = $request->input('lang', $request->query('lang'));
-        $locale = array_key_exists((string) $lang, ImageRequest::LOCALES) ? $lang : $imageRequest->locale;
+        $supported = array_keys(ImageRequest::LOCALES);
+        $lang = (string) $request->input('lang', $request->query('lang'));
 
-        App::setLocale($locale);
+        App::setLocale(in_array($lang, $supported, true)
+            ? $lang
+            : ($request->getPreferredLanguage($supported) ?? 'en'));
     }
 }

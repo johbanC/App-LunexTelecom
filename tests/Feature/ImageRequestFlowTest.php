@@ -25,7 +25,6 @@ class ImageRequestFlowTest extends TestCase
         return ImageRequest::create(array_merge([
             'customer_id' => 'C-1001',
             'ticket_number' => 'T-5555',
-            'locale' => 'en',
             'status' => ImageRequest::STATUS_PENDING,
             'expires_at' => now()->addDays(7),
             'created_by' => User::factory()->create()->id,
@@ -53,10 +52,7 @@ class ImageRequestFlowTest extends TestCase
         $response = $this->actingAs($agent)->post('/admin/solicitudes', [
             'customer_id' => 'C-77',
             'ticket_number' => '9001',
-            'customer_name' => 'Ravi Kumar',
-            'customer_phone' => '+1 555 123 4567',
             'note' => 'Please send the error screen',
-            'locale' => 'hi',
             'expires_in_days' => 3,
         ]);
 
@@ -78,7 +74,7 @@ class ImageRequestFlowTest extends TestCase
     public function test_create_requires_customer_id_and_ticket_number(): void
     {
         $this->actingAs(User::factory()->create())
-            ->post('/admin/solicitudes', ['locale' => 'en', 'expires_in_days' => 7])
+            ->post('/admin/solicitudes', ['expires_in_days' => 7])
             ->assertSessionHasErrors(['customer_id', 'ticket_number']);
     }
 
@@ -98,18 +94,45 @@ class ImageRequestFlowTest extends TestCase
 
     // ---- Customer upload ----
 
-    public function test_customer_page_opens_without_login_and_respects_locale(): void
+    public function test_customer_page_opens_without_login_in_english_by_default(): void
     {
-        $req = $this->makeRequest(['locale' => 'es', 'note' => 'Envíe una foto']);
+        $req = $this->makeRequest(['note' => 'Please send a photo']);
 
         $this->get($req->publicUrl())
             ->assertOk()
-            ->assertSee('Envíanos fotos del problema')
+            ->assertSee('Send us photos of the problem')
             ->assertSee('T-5555')
-            ->assertSee('Envíe una foto');
+            ->assertSee('Please send a photo');
+    }
 
+    public function test_customer_picks_the_language_on_the_page_or_gets_their_browser_language(): void
+    {
+        $req = $this->makeRequest();
+
+        // Explicit choice through the language switcher.
         $this->get($req->publicUrl().'?lang=hi')->assertOk()->assertSee('समस्या की फ़ोटो हमें भेजें');
-        $this->get($req->publicUrl().'?lang=xx')->assertOk()->assertSee('Envíanos fotos del problema'); // invalid lang falls back to the request's locale
+        $this->get($req->publicUrl().'?lang=es')->assertOk()->assertSee('Envíanos fotos del problema');
+
+        // The explicit choice wins over the browser language.
+        $this->withHeader('Accept-Language', 'hi-IN,hi;q=0.9')->get($req->publicUrl().'?lang=es')->assertSee('Envíanos fotos del problema');
+
+        // Without a choice, use the browser language when supported...
+        $this->withHeader('Accept-Language', 'hi-IN,hi;q=0.9,en;q=0.8')->get($req->publicUrl())->assertSee('समस्या की फ़ोटो हमें भेजें');
+        // ...and English otherwise (also for an invalid ?lang).
+        $this->withHeader('Accept-Language', 'fr-FR,fr;q=0.9')->get($req->publicUrl())->assertSee('Send us photos of the problem');
+        $this->get($req->publicUrl().'?lang=xx')->assertOk()->assertSee('Send us photos of the problem');
+    }
+
+    public function test_create_form_only_asks_for_customer_id_ticket_expiry_and_note(): void
+    {
+        $html = $this->actingAs(User::factory()->create())->get('/admin/solicitudes/crear')->assertOk()->getContent();
+
+        foreach (['customer_id', 'ticket_number', 'expires_in_days', 'note'] as $name) {
+            $this->assertStringContainsString('name="'.$name.'"', $html);
+        }
+        foreach (['customer_name', 'customer_phone', 'locale'] as $name) {
+            $this->assertStringNotContainsString('name="'.$name.'"', $html);
+        }
     }
 
     public function test_unknown_link_returns_404(): void

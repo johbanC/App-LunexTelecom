@@ -14,7 +14,7 @@
         </div>
         <form method="GET" class="flex gap-2">
             @if ($status) <input type="hidden" name="status" value="{{ $status }}"> @endif
-            <input type="search" name="q" value="{{ $term }}" placeholder="Buscar ticket, ID o nombre"
+            <input type="search" name="q" value="{{ $term }}" placeholder="Buscar ticket o ID de cliente"
                    class="w-64 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
             <button class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">Buscar</button>
         </form>
@@ -35,7 +35,7 @@
             <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                     <th class="px-4 py-3">Ticket</th>
-                    <th class="px-4 py-3">Cliente</th>
+                    <th class="px-4 py-3">ID del cliente</th>
                     <th class="px-4 py-3">Estado</th>
                     <th class="px-4 py-3">Imágenes</th>
                     <th class="hidden px-4 py-3 md:table-cell">Creada</th>
@@ -49,10 +49,7 @@
                         <td class="px-4 py-3 font-medium">
                             <a href="{{ route('admin.requests.show', $r) }}" class="text-indigo-700 hover:underline">#{{ $r->ticket_number }}</a>
                         </td>
-                        <td class="px-4 py-3">
-                            <div>{{ $r->customer_name ?: '—' }}</div>
-                            <div class="text-xs text-slate-500">ID {{ $r->customer_id }}</div>
-                        </td>
+                        <td class="px-4 py-3">{{ $r->customer_id }}</td>
                         <td class="px-4 py-3"><x-status-badge :status="$r->displayStatus()" /></td>
                         <td class="px-4 py-3">{{ $r->uploads_count }}</td>
                         <td class="hidden px-4 py-3 text-slate-500 md:table-cell" title="{{ $r->created_at }}">{{ $r->created_at->diffForHumans() }}</td>

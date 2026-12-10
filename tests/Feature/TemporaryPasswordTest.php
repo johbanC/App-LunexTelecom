@@ -107,7 +107,7 @@ class TemporaryPasswordTest extends TestCase
     {
         $agent = $this->agentWithTemporaryPassword();
         $request = \App\Models\ImageRequest::create([
-            'customer_id' => 'C-1', 'ticket_number' => 'T-1', 'locale' => 'en',
+            'customer_id' => 'C-1', 'ticket_number' => 'T-1',
             'status' => 'pending', 'expires_at' => now()->addDay(), 'created_by' => $agent->id,
         ]);
 
