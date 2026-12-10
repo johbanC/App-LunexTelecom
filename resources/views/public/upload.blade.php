@@ -8,7 +8,7 @@
 
     <div class="space-y-5">
         <div>
-            <h1 class="text-2xl font-bold leading-tight">{{ __('Send us photos or videos of the problem') }}</h1>
+            <h1 class="text-2xl font-bold leading-tight">{{ __('Upload photos of the issue for documentation') }}</h1>
             <p class="mt-2 inline-block rounded-full bg-slate-200 px-3 py-1 text-sm font-medium text-slate-700">
                 {{ __('Ticket :number', ['number' => '#'.$req->ticket_number]) }}
             </p>
