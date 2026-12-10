@@ -36,11 +36,27 @@
                 </div>
             </div>
 
+            <fieldset>
+                <legend class="mb-1 block text-sm font-medium">¿Qué necesitas que te envíe el cliente?</legend>
+                <p class="mb-2 text-xs text-slate-500">Marca lo que haga falta. El cliente lo verá traducido a inglés, hindi o español, según el idioma que elija en su página.</p>
+                <div class="space-y-1 rounded-lg border border-slate-200 p-3">
+                    @foreach (\App\Models\ImageRequest::PRESETS as $key => $preset)
+                        <label class="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-slate-50">
+                            <input type="checkbox" name="presets[]" value="{{ $key }}" @checked(in_array($key, (array) old('presets', []), true))
+                                   class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            {{ $preset['label'] }}
+                        </label>
+                    @endforeach
+                </div>
+                @error('presets') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                @error('presets.*') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+            </fieldset>
+
             <div>
-                <label for="note" class="mb-1 block text-sm font-medium">Instrucción para el cliente</label>
-                <textarea id="note" name="note" rows="3" maxlength="500" class="{{ $input }}"
-                          placeholder="Ej.: Please send a photo of the error message and of the back label of the device.">{{ old('note') }}</textarea>
-                <p class="mt-1 text-xs text-slate-500">Se muestra tal cual, sin traducir, en la página del cliente. El cliente elige su idioma en la página; si no estás seguro, escríbela en inglés.</p>
+                <label for="note" class="mb-1 block text-sm font-medium">Otra instrucción (opcional)</label>
+                <textarea id="note" name="note" rows="2" maxlength="500" class="{{ $input }}"
+                          placeholder="Ej.: Please also send the photo with the machine turned on.">{{ old('note') }}</textarea>
+                <p class="mt-1 text-xs text-slate-500">Esta sí se muestra tal cual, <strong>sin traducir</strong>, a todos los clientes. Úsala solo si lo anterior no alcanza y escríbela en inglés.</p>
                 @error('note') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
             </div>
 

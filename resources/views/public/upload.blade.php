@@ -21,10 +21,20 @@
             </div>
         @endif
 
-        @if ($req->note)
+        @if ($req->hasInstructions())
             <div class="rounded-xl border border-indigo-100 bg-indigo-50 p-4">
                 <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-indigo-700">{{ __('Message from our team') }}</p>
-                <p class="whitespace-pre-line text-slate-800">{{ $req->note }}</p>
+                @if ($req->presetTexts())
+                    <ul class="list-disc space-y-1 pl-5 text-slate-800">
+                        @foreach ($req->presetTexts() as $text)
+                            <li>{{ __($text) }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+                {{-- Free text written by the agent: shown exactly as typed, it is not translated. --}}
+                @if ($req->note)
+                    <p class="{{ $req->presetTexts() ? 'mt-2 ' : '' }}whitespace-pre-line text-slate-800">{{ $req->note }}</p>
+                @endif
             </div>
         @endif
 

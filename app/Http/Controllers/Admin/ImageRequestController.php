@@ -44,6 +44,8 @@ class ImageRequestController extends Controller
         $data = $request->validate([
             'customer_id' => ['required', 'string', 'max:100'],
             'ticket_number' => ['required', 'string', 'max:50'],
+            'presets' => ['nullable', 'array'],
+            'presets.*' => ['string', Rule::in(array_keys(ImageRequest::PRESETS))],
             'note' => ['nullable', 'string', 'max:500'],
             'expires_in_days' => ['required', 'integer', Rule::in([1, 3, 7, 14, 30])],
         ]);
@@ -51,7 +53,8 @@ class ImageRequestController extends Controller
         $imageRequest = ImageRequest::create([
             'customer_id' => trim($data['customer_id']),
             'ticket_number' => trim($data['ticket_number']),
-            'note' => $data['note'] ?? null,
+            'note' => filled($data['note'] ?? null) ? trim($data['note']) : null,
+            'note_presets' => array_values(array_unique($data['presets'] ?? [])) ?: null,
             'status' => ImageRequest::STATUS_PENDING,
             'expires_at' => now()->addDays((int) $data['expires_in_days']),
             'created_by' => $request->user()->id,

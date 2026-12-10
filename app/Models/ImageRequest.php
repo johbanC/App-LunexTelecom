@@ -25,14 +25,49 @@ class ImageRequest extends Model
     /** @var array<string, string> */
     public const LOCALES = ['en' => 'English', 'hi' => 'हिन्दी', 'es' => 'Español'];
 
+    /**
+     * Ready-made instructions the agent can tick. The English text is also the translation key
+     * (lang/es.json, lang/hi.json), so the customer reads them in the language they picked.
+     * The Spanish label is only for the agent's panel.
+     *
+     * @var array<string, array{label: string, text: string}>
+     */
+    public const PRESETS = [
+        'error_screen' => [
+            'label' => 'Foto del mensaje de error en la pantalla',
+            'text' => 'Please send a photo of the error message on the screen.',
+        ],
+        'whole_device' => [
+            'label' => 'Foto de toda la máquina o equipo',
+            'text' => 'Please send a photo of the whole machine or device.',
+        ],
+        'device_label' => [
+            'label' => 'Foto de la etiqueta (modelo y número de serie)',
+            'text' => 'Please send a photo of the label on the device (model and serial number).',
+        ],
+        'cables' => [
+            'label' => 'Foto de los cables y conexiones',
+            'text' => 'Please send a photo of the cables and connections of the device.',
+        ],
+        'receipt' => [
+            'label' => 'Foto del recibo o comprobante de la transacción',
+            'text' => 'Please send a photo of your receipt or transaction confirmation.',
+        ],
+        'video_problem' => [
+            'label' => 'Video corto del problema ocurriendo',
+            'text' => 'Please record a short video showing the problem as it happens.',
+        ],
+    ];
+
     protected $fillable = [
         'customer_id', 'ticket_number',
-        'note', 'customer_note', 'status', 'expires_at', 'received_at', 'created_by',
+        'note', 'note_presets', 'customer_note', 'status', 'expires_at', 'received_at', 'created_by',
     ];
 
     protected function casts(): array
     {
         return [
+            'note_presets' => 'array',
             'expires_at' => 'datetime',
             'received_at' => 'datetime',
         ];
@@ -90,6 +125,35 @@ class ImageRequest extends Model
     {
         return 'Hello! To help you with your case, please upload photos or a short video of the error or the screen using this secure link: '
             .$this->publicUrl();
+    }
+
+    /** English texts of the ticked presets, in catalogue order, ignoring unknown keys. @return list<string> */
+    public function presetTexts(): array
+    {
+        $ticked = $this->note_presets ?? [];
+
+        return collect(self::PRESETS)
+            ->filter(fn ($preset, $key) => in_array($key, $ticked, true))
+            ->map(fn ($preset) => $preset['text'])
+            ->values()
+            ->all();
+    }
+
+    /** Spanish labels of the ticked presets, for the agent's panel. @return list<string> */
+    public function presetLabels(): array
+    {
+        $ticked = $this->note_presets ?? [];
+
+        return collect(self::PRESETS)
+            ->filter(fn ($preset, $key) => in_array($key, $ticked, true))
+            ->map(fn ($preset) => $preset['label'])
+            ->values()
+            ->all();
+    }
+
+    public function hasInstructions(): bool
+    {
+        return filled($this->note) || $this->presetTexts() !== [];
     }
 
     public function remainingSlots(): int

@@ -59,10 +59,19 @@
                         <div class="flex justify-between gap-4"><dt class="text-slate-500">Primera subida</dt><dd>{{ $req->received_at->format('d/m/Y H:i') }}</dd></div>
                     @endif
                 </dl>
-                @if ($req->note)
+                @if ($req->hasInstructions())
                     <div class="mt-4 border-t border-slate-100 pt-3">
                         <p class="mb-1 text-xs font-medium text-slate-500">Instrucción enviada</p>
-                        <p class="whitespace-pre-line text-sm text-slate-700">{{ $req->note }}</p>
+                        @if ($req->presetLabels())
+                            <ul class="list-disc space-y-0.5 pl-4 text-sm text-slate-700">
+                                @foreach ($req->presetLabels() as $label)
+                                    <li>{{ $label }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        @if ($req->note)
+                            <p class="{{ $req->presetLabels() ? 'mt-2 ' : '' }}whitespace-pre-line text-sm text-slate-700">{{ $req->note }}</p>
+                        @endif
                     </div>
                 @endif
             </section>

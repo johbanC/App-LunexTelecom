@@ -67,6 +67,13 @@ dos comandos. Cualquier agente puede cambiarla cuando quiera haciendo clic en su
 - El navegador del cliente reduce las fotos a 2048 px y las recodifica en JPG, lo que además elimina los datos EXIF
   (ubicación). Las capturas PNG pequeñas se conservan sin pérdida para que el texto siga legible.
 
+## Mensajes para el cliente
+
+Al crear la solicitud el agente marca mensajes predefinidos (foto del error, de la etiqueta, video del problema, etc.). Están
+traducidos a inglés, hindi y español en `lang/*.json`, y el cliente los ve en el idioma que elija. Para agregar uno nuevo:
+añádelo a `ImageRequest::PRESETS` y escribe su traducción en `lang/es.json` y `lang/hi.json` (una prueba falla si falta).
+La «otra instrucción» de texto libre se muestra tal cual, sin traducir.
+
 ## Producción
 
 - **Videos:** PHP debe permitir subidas de al menos 100 MB (`upload_max_filesize` y `post_max_size`, y un
