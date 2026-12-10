@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    /* System stack: renders Devanagari (Hindi) and Latin without downloading web fonts. */
+    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari',
+        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+}

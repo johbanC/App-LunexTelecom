@@ -1,0 +1,37 @@
+<?php
+
+use App\Http\Controllers\Admin\ImageRequestController;
+use App\Http\Controllers\Admin\UploadFileController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\PublicUploadController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/admin/solicitudes');
+
+// ---- Customer-facing upload page (no login, unguessable UUID link) ----
+Route::prefix('e')->name('public.')->middleware('throttle:60,1')->group(function () {
+    Route::get('{uuid}', [PublicUploadController::class, 'show'])->name('show');
+    Route::post('{uuid}', [PublicUploadController::class, 'store'])->name('store');
+});
+
+// ---- Agent login ----
+Route::middleware('guest')->group(function () {
+    Route::get('login', [LoginController::class, 'show'])->name('login');
+    Route::post('login', [LoginController::class, 'store'])->middleware('throttle:6,1');
+});
+Route::post('logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+// ---- Agent panel ----
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('solicitudes', [ImageRequestController::class, 'index'])->name('requests.index');
+    Route::get('solicitudes/crear', [ImageRequestController::class, 'create'])->name('requests.create');
+    Route::post('solicitudes', [ImageRequestController::class, 'store'])->name('requests.store');
+    Route::get('solicitudes/{imageRequest}', [ImageRequestController::class, 'show'])->name('requests.show');
+    Route::post('solicitudes/{imageRequest}/cancelar', [ImageRequestController::class, 'cancel'])->name('requests.cancel');
+    Route::post('solicitudes/{imageRequest}/reabrir', [ImageRequestController::class, 'reopen'])->name('requests.reopen');
+
+    Route::get('solicitudes/{imageRequest}/zip', [UploadFileController::class, 'zip'])->name('uploads.zip');
+    Route::get('solicitudes/{imageRequest}/imagenes/{upload}', [UploadFileController::class, 'show'])->name('uploads.show');
+    Route::get('solicitudes/{imageRequest}/imagenes/{upload}/descargar', [UploadFileController::class, 'download'])->name('uploads.download');
+    Route::delete('solicitudes/{imageRequest}/imagenes/{upload}', [UploadFileController::class, 'destroy'])->name('uploads.destroy');
+});

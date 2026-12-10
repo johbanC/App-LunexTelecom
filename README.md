@@ -1,0 +1,65 @@
+# Lunex Evidencias
+
+Herramienta interna e **independiente** del sistema de tickets. Permite al equipo generar un enlace para que un
+cliente suba fotos del error (cámara o galería), sin WhatsApp ni correo y sin crear cuenta.
+
+El **ID del cliente** y el **número de ticket** se guardan solo como texto de referencia: no hay conexión con el CRM
+ni con el sistema de tickets.
+
+## Cómo funciona
+
+1. Un agente entra al panel (`/login`) y crea una **Nueva solicitud** con ID del cliente, número de ticket, idioma
+   (English / हिन्दी / Español), vigencia del enlace e instrucción opcional.
+2. Copia el enlace (o el mensaje ya redactado en el idioma del cliente, o lo envía por SMS).
+3. El cliente abre `/e/{uuid}` en su celular, toma o elige fotos, escribe una nota opcional y envía.
+4. La solicitud pasa a **Recibida** y el agente ve las imágenes, puede descargarlas (una a una o en ZIP) o borrarlas.
+
+Estados: Pendiente · Recibida · Expirada · Cancelada. El listado filtra por estado y busca por ticket, ID o nombre.
+
+## Puesta en marcha
+
+Requiere MySQL (Laragon). Crea las bases de datos una sola vez (la segunda es solo para las pruebas):
+
+```powershell
+mysql -uroot -e "CREATE DATABASE lunex_evidencias CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE DATABASE lunex_evidencias_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
+
+Ajusta `DB_USERNAME` / `DB_PASSWORD` en `.env` si tu MySQL no usa `root` sin contraseña. Luego:
+
+```powershell
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate
+npm run build
+php artisan agents:create "Nombre Agente" agente@empresa.com
+php artisan serve
+```
+
+No hay registro público: los agentes se crean solo con `php artisan agents:create`.
+
+## Decisiones de seguridad
+
+- El enlace usa un UUID v4 no adivinable, vence (1–30 días) y se puede cancelar o extender.
+- Se aceptan solo imágenes (JPG, PNG, WEBP, GIF, HEIC); el tipo se detecta por el **contenido**, no por la extensión.
+- Máximo 10 fotos por solicitud y 15 MB por foto; las subidas están limitadas por IP.
+- Las fotos se guardan en disco **privado** (`storage/app/private/evidence`) y solo las sirve el panel con sesión iniciada,
+  con `X-Content-Type-Options: nosniff`.
+- El navegador del cliente reduce las fotos a 2048 px y las recodifica en JPG, lo que además elimina los datos EXIF
+  (ubicación). Las capturas PNG pequeñas se conservan sin pérdida para que el texto siga legible.
+
+## Producción
+
+- Configurar las credenciales de MySQL del servidor y `APP_URL` con el dominio real: los enlaces se
+  generan con esa URL.
+- `APP_DEBUG=false`, HTTPS obligatorio (la cámara del celular lo exige en la mayoría de navegadores).
+- Programar una limpieza de archivos antiguos si se quiere (hoy se conservan hasta que un agente los borre).
+
+## Pruebas
+
+Corren contra la base `lunex_evidencias_test` (definida en `phpunit.xml`), nunca contra la real.
+
+```powershell
+php artisan test
+```
