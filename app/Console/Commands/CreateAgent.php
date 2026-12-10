@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Validator;
 
 class CreateAgent extends Command
 {
-    protected $signature = 'agents:create {name : Nombre del agente} {email : Correo con el que inicia sesión} {--password= : Contraseña temporal (si se omite, se pregunta)} {--final : La contraseña es definitiva: no obliga a cambiarla al primer ingreso}';
+    protected $signature = 'agents:create {name : Nombre del agente} {email : Correo con el que inicia sesión} {--password= : Contraseña temporal (si se omite, se pregunta)} {--final : La contraseña es definitiva: no obliga a cambiarla al primer ingreso} {--admin : Crearlo como administrador}';
 
     protected $description = 'Crea un agente (con contraseña temporal que debe cambiar al primer ingreso)';
 
@@ -34,6 +34,7 @@ class CreateAgent extends Command
             'email' => $this->argument('email'),
             'password' => $password,
             'must_change_password' => ! $this->option('final'),
+            'is_admin' => (bool) $this->option('admin'),
         ]);
 
         $this->info('Agente creado: '.$this->argument('email'));

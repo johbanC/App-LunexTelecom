@@ -38,7 +38,18 @@ php artisan agents:create "Nombre Agente" agente@empresa.com
 php artisan serve
 ```
 
-No hay registro público: los agentes se crean solo con `php artisan agents:create`.
+No hay registro público. Los usuarios los crea un **administrador** desde el panel, en **Usuarios → Nuevo usuario**: el
+sistema genera una contraseña temporal (10 caracteres, sin letras que se confundan como 0/O o 1/l), la muestra una sola
+vez y el usuario debe cambiarla al entrar. El administrador también puede **restablecer la contraseña** de un
+compañero (se cierra su sesión y se genera otra temporal).
+
+El primer administrador se crea por consola, porque aún no hay nadie que pueda hacerlo desde el panel:
+
+```powershell
+php artisan agents:create "Nombre" correo@empresa.com --admin
+php artisan agents:admin correo@empresa.com            # convertir a un agente existente en administrador
+php artisan agents:admin correo@empresa.com --remove   # quitarle el rol (no deja quitar al último administrador)
+```
 
 La contraseña con la que se crea un agente es **temporal**: al iniciar sesión por primera vez el sistema le obliga a
 elegir una nueva (mínimo 8 caracteres, con letras y números) antes de usar el panel. Lo mismo ocurre cuando se

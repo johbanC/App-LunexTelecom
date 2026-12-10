@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ImageRequestController;
 use App\Http\Controllers\Admin\UploadFileController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\PublicUploadController;
@@ -30,6 +31,13 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 
 // ---- Agent panel ----
 Route::middleware(['auth', 'password.changed'])->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('admin')->group(function () {
+        Route::get('usuarios', [UserController::class, 'index'])->name('users.index');
+        Route::get('usuarios/crear', [UserController::class, 'create'])->name('users.create');
+        Route::post('usuarios', [UserController::class, 'store'])->name('users.store');
+        Route::post('usuarios/{user}/restablecer', [UserController::class, 'resetPassword'])->name('users.reset');
+    });
+
     Route::get('solicitudes', [ImageRequestController::class, 'index'])->name('requests.index');
     Route::get('solicitudes/crear', [ImageRequestController::class, 'create'])->name('requests.create');
     Route::post('solicitudes', [ImageRequestController::class, 'store'])->name('requests.store');

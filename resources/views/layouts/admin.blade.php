@@ -15,6 +15,9 @@
             </a>
             <nav class="flex items-center gap-4 text-sm">
                 <a href="{{ route('admin.requests.index') }}" class="text-slate-600 hover:text-slate-900">Solicitudes</a>
+                @if (auth()->user()->is_admin)
+                    <a href="{{ route('admin.users.index') }}" class="text-slate-600 hover:text-slate-900">Usuarios</a>
+                @endif
                 <a href="{{ route('admin.requests.create') }}" class="rounded-lg bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-700">Nueva solicitud</a>
                 <a href="{{ route('password.change') }}" class="hidden text-slate-400 hover:text-slate-700 sm:inline" title="Cambiar contraseña">{{ auth()->user()->name }}</a>
                 <form method="POST" action="{{ route('logout') }}">
