@@ -33,6 +33,26 @@
                     </p>
                 @endif
 
+                <div class="mt-4 border-t border-slate-100 pt-3 text-sm">
+                    @if ($req->wasOpened())
+                        <p class="flex items-center gap-1.5 font-medium text-emerald-700"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> El cliente ya abrió el enlace</p>
+                        <p class="mt-1 text-xs text-slate-500">
+                            Primera vez: {{ $req->firstOpenedAt()->format('d/m/Y H:i') }}
+                            @if ($req->last_opened_at && $req->last_opened_at->gt($req->firstOpenedAt()->copy()->addMinutes(1)))
+                                · Última vez: {{ $req->last_opened_at->format('d/m/Y H:i') }}
+                            @endif
+                            @if ($req->open_count > 1)
+                                · {{ $req->open_count }} visitas
+                            @endif
+                        </p>
+                    @else
+                        <p class="flex items-center gap-1.5 font-medium text-slate-600"><span class="h-2 w-2 rounded-full bg-slate-300"></span> El cliente aún no ha abierto el enlace</p>
+                        @if ($req->isOpen())
+                            <p class="mt-1 text-xs text-slate-500">Creado {{ $req->created_at->diffForHumans() }}. Si pasa mucho tiempo, vuelve a enviárselo.</p>
+                        @endif
+                    @endif
+                </div>
+
                 <div class="mt-4 flex gap-3 border-t border-slate-100 pt-4 text-sm">
                     @if (! $req->isOpen())
                         <form method="POST" action="{{ route('admin.requests.reopen', $req) }}">@csrf

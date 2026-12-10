@@ -25,7 +25,7 @@ class ImageRequestController extends Controller
             ->withQueryString();
 
         $counts = ['all' => ImageRequest::search($term)->count()];
-        foreach ([ImageRequest::STATUS_PENDING, ImageRequest::STATUS_RECEIVED, ImageRequest::DISPLAY_EXPIRED, ImageRequest::STATUS_CANCELLED] as $s) {
+        foreach ([ImageRequest::STATUS_PENDING, ImageRequest::DISPLAY_UNOPENED, ImageRequest::STATUS_RECEIVED, ImageRequest::DISPLAY_EXPIRED, ImageRequest::STATUS_CANCELLED] as $s) {
             $counts[$s] = ImageRequest::search($term)->withDisplayStatus($s)->count();
         }
 

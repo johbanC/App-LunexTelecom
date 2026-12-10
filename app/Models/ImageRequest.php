@@ -17,6 +17,9 @@ class ImageRequest extends Model
     /** Derived status (not stored): a pending request whose link has lapsed. */
     public const DISPLAY_EXPIRED = 'expired';
 
+    /** Filter only (not a status): active links the customer has not opened yet. */
+    public const DISPLAY_UNOPENED = 'unopened';
+
     public const MAX_FILES = 10;
 
     /** Videos are big, so they get their own, tighter limit inside MAX_FILES. */
@@ -35,6 +38,8 @@ class ImageRequest extends Model
         return [
             'expires_at' => 'datetime',
             'received_at' => 'datetime',
+            'first_opened_at' => 'datetime',
+            'last_opened_at' => 'datetime',
         ];
     }
 
@@ -94,6 +99,35 @@ class ImageRequest extends Model
         return 'Lunex Support: please send photos or a video of the error here: '.$this->publicUrl();
     }
 
+    /**
+     * Registers that the customer opened the link. The first time is kept; every call refreshes the last
+     * activity, but the visit counter only goes up when the previous activity was at least 30 minutes ago,
+     * so switching language or reloading doesn't inflate it.
+     */
+    public function recordOpen(): void
+    {
+        $now = now();
+        $newVisit = $this->last_opened_at === null || $this->last_opened_at->lte($now->copy()->subMinutes(30));
+
+        $changes = ['last_opened_at' => $now];
+        if ($this->first_opened_at === null) {
+            $changes['first_opened_at'] = $now;
+        }
+
+        $this->newQuery()->whereKey($this->getKey())->increment('open_count', $newVisit ? 1 : 0, $changes);
+    }
+
+    /** Has the customer seen the page? Requests that already received files count as opened even if they predate tracking. */
+    public function wasOpened(): bool
+    {
+        return $this->first_opened_at !== null || $this->received_at !== null;
+    }
+
+    public function firstOpenedAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->first_opened_at ?? $this->received_at;
+    }
+
     public function remainingSlots(): int
     {
         return max(0, self::MAX_FILES - $this->uploads()->count());
@@ -124,6 +158,7 @@ class ImageRequest extends Model
         return match ($status) {
             self::STATUS_PENDING => $query->where('status', self::STATUS_PENDING)->where('expires_at', '>', now()),
             self::DISPLAY_EXPIRED => $query->where('status', self::STATUS_PENDING)->where('expires_at', '<=', now()),
+            self::DISPLAY_UNOPENED => $query->where('status', self::STATUS_PENDING)->where('expires_at', '>', now())->whereNull('first_opened_at'),
             self::STATUS_RECEIVED, self::STATUS_CANCELLED => $query->where('status', $status),
             default => $query,
         };

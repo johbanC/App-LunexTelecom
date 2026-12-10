@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $tabs = ['' => 'Todas', 'pending' => 'Pendientes', 'received' => 'Recibidas', 'expired' => 'Expiradas', 'cancelled' => 'Canceladas'];
+        $tabs = ['' => 'Todas', 'pending' => 'Pendientes', 'unopened' => 'Sin abrir', 'received' => 'Recibidas', 'expired' => 'Expiradas', 'cancelled' => 'Canceladas'];
     @endphp
 
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -37,6 +37,7 @@
                     <th class="px-4 py-3">Ticket</th>
                     <th class="px-4 py-3">ID del cliente</th>
                     <th class="px-4 py-3">Estado</th>
+                    <th class="px-4 py-3">Enlace</th>
                     <th class="px-4 py-3">Archivos</th>
                     <th class="hidden px-4 py-3 md:table-cell">Creada</th>
                     <th class="hidden px-4 py-3 md:table-cell">Agente</th>
@@ -51,6 +52,17 @@
                         </td>
                         <td class="px-4 py-3">{{ $r->customer_id }}</td>
                         <td class="px-4 py-3"><x-status-badge :status="$r->displayStatus()" /></td>
+                        <td class="px-4 py-3">
+                            @if ($r->wasOpened())
+                                <span class="inline-flex items-center gap-1.5 text-emerald-700" title="Primera vez: {{ $r->firstOpenedAt()->format('d/m/Y H:i') }}">
+                                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Abierto
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 text-slate-500" title="El cliente aún no ha abierto el enlace">
+                                    <span class="h-2 w-2 rounded-full bg-slate-300"></span> Sin abrir
+                                </span>
+                            @endif
+                        </td>
                         <td class="px-4 py-3">{{ $r->uploads_count }}</td>
                         <td class="hidden px-4 py-3 text-slate-500 md:table-cell" title="{{ $r->created_at }}">{{ $r->created_at->diffForHumans() }}</td>
                         <td class="hidden px-4 py-3 text-slate-500 md:table-cell">{{ $r->creator?->name }}</td>
@@ -59,7 +71,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-4 py-12 text-center text-slate-500">No hay solicitudes todavía.</td></tr>
+                    <tr><td colspan="8" class="px-4 py-12 text-center text-slate-500">No hay solicitudes todavía.</td></tr>
                 @endforelse
             </tbody>
         </table>

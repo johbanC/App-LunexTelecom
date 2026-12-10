@@ -67,6 +67,12 @@ dos comandos. Cualquier agente puede cambiarla cuando quiera haciendo clic en su
 - El navegador del cliente reduce las fotos a 2048 px y las recodifica en JPG, lo que además elimina los datos EXIF
   (ubicación). Las capturas PNG pequeñas se conservan sin pérdida para que el texto siga legible.
 
+## Saber si el cliente abrió el enlace
+
+Cada solicitud muestra si el cliente ya abrió el enlace (primera y última vez, y cuántas visitas), y la lista tiene la pestaña
+*Sin abrir*. Solo cuenta una persona real: no cuentan las vistas previas que generan SMS/WhatsApp/iMessage, los rastreadores, las
+recargas dentro de 30 minutos ni el agente probando el enlace con su sesión iniciada.
+
 ## Seguridad: IP de la oficina y sesión
 
 - **Solo desde la oficina.** En el menú *Seguridad* (solo administradores) se registran las IP o rangos (`203.0.113.0/24`) de los puestos

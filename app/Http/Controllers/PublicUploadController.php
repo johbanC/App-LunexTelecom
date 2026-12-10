@@ -27,6 +27,10 @@ class PublicUploadController extends Controller
         $imageRequest = ImageRequest::where('uuid', $uuid)->firstOrFail();
         $this->applyLocale($request);
 
+        if ($this->isRealVisit($request)) {
+            $imageRequest->recordOpen();
+        }
+
         if ($imageRequest->status === ImageRequest::STATUS_CANCELLED) {
             return response()->view('public.unavailable', ['reason' => 'cancelled'], 410);
         }
@@ -44,6 +48,24 @@ class PublicUploadController extends Controller
             'justSent' => $request->boolean('sent'),
             'lang' => App::getLocale(),
         ]);
+    }
+
+    /**
+     * Only a person's browser counts as "opened": not link previews (SMS/WhatsApp/iMessage fetch the page to
+     * draw a card), crawlers, HEAD checks, the redirect after an upload, or an agent testing the link while signed in.
+     */
+    private function isRealVisit(Request $request): bool
+    {
+        if (! $request->isMethod('GET') || $request->boolean('sent') || $request->user()) {
+            return false;
+        }
+
+        $agent = (string) $request->userAgent();
+
+        return $agent !== '' && ! preg_match(
+            '/bot|crawl|spider|slurp|preview|facebookexternalhit|facebot|whatsapp|telegram|slack|discord|skype|linkedin|pinterest|applebot|twitter|embedly|curl|wget|python|java\/|go-http|headless|monitor|uptime|lighthouse|postman/i',
+            $agent,
+        );
     }
 
     public function store(Request $request, string $uuid): JsonResponse
