@@ -67,6 +67,17 @@ dos comandos. Cualquier agente puede cambiarla cuando quiera haciendo clic en su
 - El navegador del cliente reduce las fotos a 2048 px y las recodifica en JPG, lo que además elimina los datos EXIF
   (ubicación). Las capturas PNG pequeñas se conservan sin pérdida para que el texto siga legible.
 
+## Seguridad: IP de la oficina y sesión
+
+- **Solo desde la oficina.** En el menú *Seguridad* (solo administradores) se registran las IP o rangos (`203.0.113.0/24`) de los puestos
+  de trabajo. Mientras la lista esté vacía no hay restricción; en cuanto hay una IP, los **agentes** solo pueden iniciar sesión
+  y usar el panel desde esas conexiones. Los **administradores** entran desde cualquier lugar. La página del cliente nunca se restringe.
+- **IP real del visitante.** Detrás de un proxy o CDN el servidor ve la IP del proxy, no la del agente. La pantalla *Seguridad* muestra
+  la IP detectada y avisa si hay un intermediario; en ese caso define `TRUSTED_PROXIES` en `.env` (IP de los proxies separadas por coma).
+  No uses `*` si el servidor también se puede alcanzar sin el proxy, porque cualquiera podría falsear su IP con una cabecera.
+- **Sesión de 8 horas.** `SESSION_LIFETIME=480` (minutos sin actividad). Mientras trabajen no se les cierra la sesión; si no la usan
+  por 8 horas, vuelven a iniciar. La casilla *Mantener sesión iniciada* del login la extiende más.
+
 ## Producción
 
 - **Videos:** PHP debe permitir subidas de al menos 100 MB (`upload_max_filesize` y `post_max_size`, y un

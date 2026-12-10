@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'password.changed' => \App\Http\Middleware\EnsurePasswordIsChanged::class,
             'admin' => \App\Http\Middleware\EnsureIsAdmin::class,
+            'office.network' => \App\Http\Middleware\EnsureAllowedNetwork::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -123,4 +123,18 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | The office IP restriction needs the visitor's real address. Behind a reverse proxy or CDN the
+    | server only sees the proxy's address, so list the proxies to trust here (comma separated, or
+    | "*" for all). Leave empty when the server is reached directly: trusting "*" on a server that
+    | can also be reached without the proxy would let anyone fake their IP with a header.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
 ];
