@@ -8,6 +8,7 @@ use App\Models\ImageUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use ZipArchive;
 
 class UploadFileController extends Controller
@@ -18,10 +19,12 @@ class UploadFileController extends Controller
 
         // Content-Type comes from the type detected on upload (never from the client) and
         // nosniff stops the browser from reinterpreting the bytes as something executable.
-        return Storage::disk('local')->response($upload->path, $upload->original_name, [
+        // response()->file() supports HTTP Range requests, which Safari/iOS need to play videos
+        // and which let agents skip around inside a long recording.
+        return response()->file(Storage::disk('local')->path($upload->path), [
             'Content-Type' => $upload->mime_type,
             'X-Content-Type-Options' => 'nosniff',
-        ]);
+        ])->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, $upload->original_name, Str::ascii($upload->original_name));
     }
 
     public function download(ImageRequest $imageRequest, ImageUpload $upload)
@@ -62,7 +65,7 @@ class UploadFileController extends Controller
         Storage::disk('local')->delete($upload->path);
         $upload->delete();
 
-        return back()->with('status', 'Imagen eliminada.');
+        return back()->with('status', 'Archivo eliminado.');
     }
 
     private function ensureBelongs(ImageRequest $imageRequest, ImageUpload $upload): void

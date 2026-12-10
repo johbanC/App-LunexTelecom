@@ -19,6 +19,9 @@ class ImageRequest extends Model
 
     public const MAX_FILES = 10;
 
+    /** Videos are big, so they get their own, tighter limit inside MAX_FILES. */
+    public const MAX_VIDEOS = 3;
+
     /** @var array<string, string> */
     public const LOCALES = ['en' => 'English', 'hi' => 'हिन्दी', 'es' => 'Español'];
 
@@ -85,13 +88,18 @@ class ImageRequest extends Model
     /** Text the agent copies and sends to the customer. The page itself lets them pick their language. */
     public function shareMessage(): string
     {
-        return 'Hello! To help you with your case, please upload photos of the error or the screen using this secure link: '
+        return 'Hello! To help you with your case, please upload photos or a short video of the error or the screen using this secure link: '
             .$this->publicUrl();
     }
 
     public function remainingSlots(): int
     {
         return max(0, self::MAX_FILES - $this->uploads()->count());
+    }
+
+    public function remainingVideoSlots(): int
+    {
+        return max(0, self::MAX_VIDEOS - $this->uploads()->where('mime_type', 'like', 'video/%')->count());
     }
 
     public function scopeSearch(Builder $query, ?string $term): Builder

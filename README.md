@@ -12,8 +12,8 @@ ni con el sistema de tickets.
    enlace e instrucción opcional.
 2. Copia el enlace (o el mensaje ya redactado).
 3. El cliente abre `/e/{uuid}` en su celular (la página se abre en el idioma de su navegador si es English, हिन्दी o
-   Español, y él puede cambiarlo arriba), toma o elige fotos, escribe una nota opcional y envía.
-4. La solicitud pasa a **Recibida** y el agente ve las imágenes, puede descargarlas (una a una o en ZIP) o borrarlas.
+   Español, y él puede cambiarlo arriba), toma o elige fotos, graba o elige un video, escribe una nota opcional y envía.
+4. La solicitud pasa a **Recibida** y el agente ve las imágenes, reproduce los videos en la misma pantalla y puede descargar todo (uno a uno o en ZIP) o borrarlo.
 
 Estados: Pendiente · Recibida · Expirada · Cancelada. El listado filtra por estado y busca por ticket o ID del cliente.
 
@@ -59,8 +59,9 @@ dos comandos. Cualquier agente puede cambiarla cuando quiera haciendo clic en su
 ## Decisiones de seguridad
 
 - El enlace usa un UUID v4 no adivinable, vence (1–30 días) y se puede cancelar o extender.
-- Se aceptan solo imágenes (JPG, PNG, WEBP, GIF, HEIC); el tipo se detecta por el **contenido**, no por la extensión.
-- Máximo 10 fotos por solicitud y 15 MB por foto; las subidas están limitadas por IP.
+- Se aceptan solo fotos (JPG, PNG, WEBP, GIF, HEIC) y videos (MP4, MOV de iPhone, WEBM, 3GP); el tipo se detecta por el
+  **contenido**, no por la extensión.
+- Máximo 10 archivos por solicitud, de los cuales hasta 3 pueden ser videos; 15 MB por foto y 100 MB por video; las subidas están limitadas por IP.
 - Las fotos se guardan en disco **privado** (`storage/app/private/evidence`) y solo las sirve el panel con sesión iniciada,
   con `X-Content-Type-Options: nosniff`.
 - El navegador del cliente reduce las fotos a 2048 px y las recodifica en JPG, lo que además elimina los datos EXIF
@@ -68,6 +69,9 @@ dos comandos. Cualquier agente puede cambiarla cuando quiera haciendo clic en su
 
 ## Producción
 
+- **Videos:** PHP debe permitir subidas de al menos 100 MB (`upload_max_filesize` y `post_max_size`, y un
+  `max_execution_time` generoso). En Hostinger se cambia en hPanel → Avanzado → Configuración de PHP. Si el límite es
+  menor, el cliente verá «El archivo es demasiado grande».
 - Configurar las credenciales de MySQL del servidor y `APP_URL` con el dominio real: los enlaces se
   generan con esa URL.
 - `APP_DEBUG=false`, HTTPS obligatorio (la cámara del celular lo exige en la mayoría de navegadores).

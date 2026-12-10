@@ -73,7 +73,7 @@
             <section class="rounded-xl border border-slate-200 bg-white p-5">
                 <div class="mb-4 flex items-center justify-between gap-3">
                     <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                        Imágenes recibidas ({{ $req->uploads->count() }}/{{ \App\Models\ImageRequest::MAX_FILES }})
+                        Archivos recibidos ({{ $req->uploads->count() }}/{{ \App\Models\ImageRequest::MAX_FILES }})
                     </h2>
                     @if ($req->uploads->isNotEmpty())
                         <a href="{{ route('admin.uploads.zip', $req) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">Descargar todas (ZIP)</a>
@@ -89,21 +89,32 @@
 
                 @if ($req->uploads->isEmpty())
                     <div class="rounded-lg border border-dashed border-slate-300 px-4 py-12 text-center text-sm text-slate-500">
-                        Aún no hay imágenes. Cuando el cliente las suba aparecerán aquí; recarga la página para verlas.
+                        Aún no hay archivos. Cuando el cliente suba fotos o videos aparecerán aquí; recarga la página para verlos.
                     </div>
                 @else
                     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
                         @foreach ($req->uploads as $upload)
                             <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                                <a href="{{ route('admin.uploads.show', [$req, $upload]) }}" target="_blank" rel="noopener">
-                                    <img src="{{ route('admin.uploads.show', [$req, $upload]) }}" alt="{{ $upload->original_name }}" loading="lazy"
-                                         class="aspect-square w-full object-cover" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'flex aspect-square items-center justify-center text-xs text-slate-500',textContent:'Sin vista previa'}))">
-                                </a>
+                                @if ($upload->isVideo())
+                                    {{-- Plays right here; the browser asks for byte ranges, which the file route supports. --}}
+                                    <video controls playsinline preload="metadata" class="aspect-square w-full bg-black object-contain">
+                                        <source src="{{ route('admin.uploads.show', [$req, $upload]) }}" type="{{ $upload->mime_type }}">
+                                        Tu navegador no puede reproducir este video; usa «Bajar».
+                                    </video>
+                                @else
+                                    <a href="{{ route('admin.uploads.show', [$req, $upload]) }}" target="_blank" rel="noopener">
+                                        <img src="{{ route('admin.uploads.show', [$req, $upload]) }}" alt="{{ $upload->original_name }}" loading="lazy"
+                                             class="aspect-square w-full object-cover" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'flex aspect-square items-center justify-center text-xs text-slate-500',textContent:'Sin vista previa'}))">
+                                    </a>
+                                @endif
                                 <figcaption class="flex items-center justify-between gap-2 px-3 py-2 text-xs text-slate-500">
-                                    <span class="truncate" title="{{ $upload->original_name }}">{{ $upload->created_at->format('d/m H:i') }} · {{ number_format($upload->size / 1024, 0) }} KB</span>
+                                    <span class="truncate" title="{{ $upload->original_name }}">
+                                        {{ $upload->isVideo() ? 'Video · ' : '' }}{{ $upload->created_at->format('d/m H:i') }} ·
+                                        {{ $upload->size >= 1048576 ? number_format($upload->size / 1048576, 1).' MB' : number_format($upload->size / 1024, 0).' KB' }}
+                                    </span>
                                     <span class="flex shrink-0 gap-2">
                                         <a href="{{ route('admin.uploads.download', [$req, $upload]) }}" class="text-indigo-700 hover:underline">Bajar</a>
-                                        <form method="POST" action="{{ route('admin.uploads.destroy', [$req, $upload]) }}" onsubmit="return confirm('¿Eliminar esta imagen?')">
+                                        <form method="POST" action="{{ route('admin.uploads.destroy', [$req, $upload]) }}" onsubmit="return confirm('¿Eliminar este archivo?')">
                                             @csrf @method('DELETE')
                                             <button class="text-rose-600 hover:underline">Borrar</button>
                                         </form>

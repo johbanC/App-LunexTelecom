@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ImageRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -12,7 +13,14 @@ use Illuminate\Support\Facades\Validator;
 class PublicUploadController extends Controller
 {
     /** Types accepted from customers. Detected from file content, not from the extension. */
-    private const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif'];
+    private const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif'];
+
+    /** mp4/m4v (Android, iPhone), quicktime (.mov from iPhone), webm (desktop browsers), 3gpp (older Android). */
+    private const VIDEO_MIMES = ['video/mp4', 'video/x-m4v', 'video/quicktime', 'video/webm', 'video/3gpp'];
+
+    public const MAX_IMAGE_KB = 15360;  // 15 MB
+
+    public const MAX_VIDEO_KB = 102400; // 100 MB
 
     public function show(Request $request, string $uuid)
     {
@@ -32,6 +40,7 @@ class PublicUploadController extends Controller
         return view('public.upload', [
             'req' => $imageRequest,
             'uploadedCount' => $imageRequest->uploads()->count(),
+            'videosRemaining' => $imageRequest->remainingVideoSlots(),
             'justSent' => $request->boolean('sent'),
             'lang' => App::getLocale(),
         ]);
@@ -51,24 +60,46 @@ class PublicUploadController extends Controller
 
             $remaining = $imageRequest->remainingSlots();
             if ($remaining < 1) {
-                return response()->json(['message' => __('You have reached the maximum number of photos.')], 422);
+                return response()->json(['message' => __('You have reached the maximum number of files.')], 422);
             }
 
             $validator = Validator::make($request->all(), [
                 'files' => ['required', 'array', 'max:'.$remaining],
-                'files.*' => ['file', 'mimetypes:'.implode(',', self::ALLOWED_MIMES), 'max:15360'],
+                'files.*' => [
+                    'file',
+                    'mimetypes:'.implode(',', [...self::IMAGE_MIMES, ...self::VIDEO_MIMES]),
+                    'max:'.self::MAX_VIDEO_KB,
+                    // Photos are re-compressed by the browser, so a huge "photo" is not a real photo.
+                    function (string $attribute, mixed $file, \Closure $fail) {
+                        if ($file instanceof UploadedFile
+                            && str_starts_with((string) $file->getMimeType(), 'image/')
+                            && $file->getSize() > self::MAX_IMAGE_KB * 1024) {
+                            $fail(__('Each photo must be smaller than 15 MB and each video smaller than 100 MB.'));
+                        }
+                    },
+                ],
                 'note' => ['nullable', 'string', 'max:1000'],
             ], [
-                'files.required' => __('Select at least one photo.'),
-                'files.max' => __('You can only add :max more photo(s).', ['max' => $remaining]),
-                'files.*.mimetypes' => __('Only photos are accepted (JPG, PNG, WEBP or HEIC).'),
-                'files.*.max' => __('Each photo must be smaller than 15 MB.'),
+                'files.required' => __('Select at least one file.'),
+                'files.max' => __('You can only add :max more file(s).', ['max' => $remaining]),
+                'files.*.mimetypes' => __('Only photos and videos are accepted (JPG, PNG, WEBP, HEIC, MP4, MOV or WEBM).'),
+                'files.*.max' => __('Each photo must be smaller than 15 MB and each video smaller than 100 MB.'),
                 'files.*.file' => __('The file could not be uploaded. Please try again.'),
-                'files.*.uploaded' => __('The file could not be uploaded. Please try again.'),
+                'files.*.uploaded' => __('The file is too large or could not be uploaded. Please try again.'),
             ]);
 
             if ($validator->fails()) {
                 return response()->json(['message' => $validator->errors()->first()], 422);
+            }
+
+            $newVideos = collect($request->file('files'))
+                ->filter(fn (UploadedFile $f) => str_starts_with((string) $f->getMimeType(), 'video/'))
+                ->count();
+
+            if ($newVideos > $imageRequest->remainingVideoSlots()) {
+                return response()->json([
+                    'message' => __('You can send up to :max videos.', ['max' => ImageRequest::MAX_VIDEOS]),
+                ], 422);
             }
 
             foreach ($request->file('files') as $file) {

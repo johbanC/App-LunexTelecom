@@ -1,7 +1,8 @@
-// Customer upload page: preview, compress in the browser, and upload one photo per request
+// Customer upload page: preview, compress photos in the browser, and upload one file per request
 // (small requests survive bad mobile connections and never hit PHP's post_max_size).
+// Videos are sent as they are: re-encoding them in the browser is slow and unreliable on phones.
 
-const MAX_SIDE = 2048; // longest edge after resizing
+const MAX_SIDE = 2048; // longest edge of a photo after resizing
 const JPEG_QUALITY = 0.85;
 const KEEP_PNG_UNDER = 3 * 1024 * 1024; // screenshots stay lossless if small enough
 
@@ -12,8 +13,7 @@ if (form) {
     const t = cfg.i18n;
 
     const els = {
-        camera: document.getElementById('input-camera'),
-        gallery: document.getElementById('input-gallery'),
+        inputs: ['input-camera', 'input-video', 'input-gallery'].map((id) => document.getElementById(id)).filter(Boolean),
         grid: document.getElementById('preview-grid'),
         previewBox: document.getElementById('preview-box'),
         submit: document.getElementById('submit-btn'),
@@ -33,18 +33,29 @@ if (form) {
         els.error.classList.toggle('hidden', !message);
     };
 
+    const isVideo = (file) => file.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|3gp)$/i.test(file.name);
     const isPhoto = (file) => file.type.startsWith('image/') || /\.(heic|heif)$/i.test(file.name);
+    const videoCount = () => items.filter((i) => isVideo(i.file)).length;
 
     function addFiles(fileList) {
         showError('');
         for (const file of fileList) {
-            if (!isPhoto(file)) {
-                showError(t.onlyPhotos);
+            const video = isVideo(file);
+            if (!video && !isPhoto(file)) {
+                showError(t.onlyMedia);
                 continue;
             }
             if (items.length >= cfg.remaining) {
                 showError(t.maxReached);
                 break;
+            }
+            if (video && videoCount() >= cfg.videosRemaining) {
+                showError(t.maxVideos);
+                continue;
+            }
+            if (video && file.size > cfg.maxVideoMb * 1024 * 1024) {
+                showError(t.tooLarge);
+                continue;
             }
             const key = `${file.name}|${file.size}|${file.lastModified}`;
             if (items.some((item) => item.key === key)) continue;
@@ -53,24 +64,47 @@ if (form) {
         render();
     }
 
+    function placeholder(tile, label) {
+        const ph = document.createElement('div');
+        ph.className = 'flex h-full w-full items-center justify-center text-xs font-medium text-slate-500';
+        ph.textContent = label;
+        tile.prepend(ph);
+    }
+
     function render() {
         els.grid.replaceChildren();
         for (const item of items) {
+            const video = isVideo(item.file);
             const tile = document.createElement('div');
             tile.className = 'relative aspect-square overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200';
 
-            const img = document.createElement('img');
-            img.src = item.url;
-            img.alt = '';
-            img.className = 'h-full w-full object-cover';
-            // HEIC can't be previewed by most desktop browsers: show a neutral placeholder.
-            img.onerror = () => {
-                img.remove();
-                const ph = document.createElement('div');
-                ph.className = 'flex h-full w-full items-center justify-center text-xs font-medium text-slate-500';
-                ph.textContent = 'HEIC';
-                tile.prepend(ph);
-            };
+            if (video) {
+                const el = document.createElement('video');
+                el.src = `${item.url}#t=0.1`; // show a frame instead of a black square
+                el.muted = true;
+                el.playsInline = true;
+                el.preload = 'metadata';
+                el.className = 'h-full w-full object-cover';
+                el.onerror = () => {
+                    el.remove();
+                    placeholder(tile, 'VIDEO');
+                };
+                const badge = document.createElement('span');
+                badge.className = 'pointer-events-none absolute bottom-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white';
+                badge.textContent = `▶ ${(item.file.size / 1048576).toFixed(1)} MB`;
+                tile.append(el, badge);
+            } else {
+                const img = document.createElement('img');
+                img.src = item.url;
+                img.alt = '';
+                img.className = 'h-full w-full object-cover';
+                // HEIC can't be previewed by most desktop browsers: show a neutral placeholder.
+                img.onerror = () => {
+                    img.remove();
+                    placeholder(tile, 'HEIC');
+                };
+                tile.append(img);
+            }
 
             const remove = document.createElement('button');
             remove.type = 'button';
@@ -86,7 +120,7 @@ if (form) {
                 render();
             });
 
-            tile.append(img, remove);
+            tile.append(remove);
             els.grid.append(tile);
         }
         els.previewBox.classList.toggle('hidden', items.length === 0);
@@ -94,6 +128,7 @@ if (form) {
     }
 
     async function compress(file) {
+        if (isVideo(file)) return file;
         try {
             if (file.type === 'image/gif') return file;
             const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -134,7 +169,7 @@ if (form) {
                 try {
                     json = JSON.parse(xhr.responseText);
                 } catch {
-                    /* non-JSON error page */
+                    /* non-JSON error page (e.g. the server's own "file too large") */
                 }
                 if (xhr.status >= 200 && xhr.status < 300) resolve(json);
                 else reject(new Error(json.message || t.failed));
@@ -150,14 +185,12 @@ if (form) {
         els.status.textContent = text;
     };
 
-    els.camera.addEventListener('change', (e) => {
-        addFiles(e.target.files);
-        e.target.value = '';
-    });
-    els.gallery.addEventListener('change', (e) => {
-        addFiles(e.target.files);
-        e.target.value = '';
-    });
+    for (const input of els.inputs) {
+        input.addEventListener('change', (e) => {
+            addFiles(e.target.files);
+            e.target.value = '';
+        });
+    }
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -167,17 +200,20 @@ if (form) {
         showError('');
         render();
 
-        const total = items.length;
-        let done = 0;
+        // Progress is weighted by size so a 60 MB video doesn't look "half done" after one small photo.
+        const queue = [...items];
+        const totalBytes = queue.reduce((sum, i) => sum + i.file.size, 0) || 1;
+        let doneBytes = 0;
 
         try {
-            for (const item of [...items]) {
-                setProgress(done / total, t.preparing);
+            for (const item of queue) {
+                setProgress(doneBytes / totalBytes, t.preparing);
                 const file = await compress(item.file);
-                await sendOne(file, els.note.value, (f) =>
-                    setProgress((done + f) / total, t.sending.replace(':percent', Math.round(((done + f) / total) * 100))),
-                );
-                done++;
+                await sendOne(file, els.note.value, (fraction) => {
+                    const overall = (doneBytes + fraction * item.file.size) / totalBytes;
+                    setProgress(overall, t.sending.replace(':percent', Math.round(overall * 100)));
+                });
+                doneBytes += item.file.size;
                 URL.revokeObjectURL(item.url);
                 items = items.filter((i) => i !== item); // keep only what still needs sending, so a retry never duplicates
             }

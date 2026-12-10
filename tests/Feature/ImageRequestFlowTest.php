@@ -100,7 +100,7 @@ class ImageRequestFlowTest extends TestCase
 
         $this->get($req->publicUrl())
             ->assertOk()
-            ->assertSee('Send us photos of the problem')
+            ->assertSee('Send us photos or videos of the problem')
             ->assertSee('T-5555')
             ->assertSee('Please send a photo');
     }
@@ -110,17 +110,17 @@ class ImageRequestFlowTest extends TestCase
         $req = $this->makeRequest();
 
         // Explicit choice through the language switcher.
-        $this->get($req->publicUrl().'?lang=hi')->assertOk()->assertSee('समस्या की फ़ोटो हमें भेजें');
-        $this->get($req->publicUrl().'?lang=es')->assertOk()->assertSee('Envíanos fotos del problema');
+        $this->get($req->publicUrl().'?lang=hi')->assertOk()->assertSee('समस्या की फ़ोटो या वीडियो हमें भेजें');
+        $this->get($req->publicUrl().'?lang=es')->assertOk()->assertSee('Envíanos fotos o videos del problema');
 
         // The explicit choice wins over the browser language.
-        $this->withHeader('Accept-Language', 'hi-IN,hi;q=0.9')->get($req->publicUrl().'?lang=es')->assertSee('Envíanos fotos del problema');
+        $this->withHeader('Accept-Language', 'hi-IN,hi;q=0.9')->get($req->publicUrl().'?lang=es')->assertSee('Envíanos fotos o videos del problema');
 
         // Without a choice, use the browser language when supported...
-        $this->withHeader('Accept-Language', 'hi-IN,hi;q=0.9,en;q=0.8')->get($req->publicUrl())->assertSee('समस्या की फ़ोटो हमें भेजें');
+        $this->withHeader('Accept-Language', 'hi-IN,hi;q=0.9,en;q=0.8')->get($req->publicUrl())->assertSee('समस्या की फ़ोटो या वीडियो हमें भेजें');
         // ...and English otherwise (also for an invalid ?lang).
-        $this->withHeader('Accept-Language', 'fr-FR,fr;q=0.9')->get($req->publicUrl())->assertSee('Send us photos of the problem');
-        $this->get($req->publicUrl().'?lang=xx')->assertOk()->assertSee('Send us photos of the problem');
+        $this->withHeader('Accept-Language', 'fr-FR,fr;q=0.9')->get($req->publicUrl())->assertSee('Send us photos or videos of the problem');
+        $this->get($req->publicUrl().'?lang=xx')->assertOk()->assertSee('Send us photos or videos of the problem');
     }
 
     public function test_create_form_only_asks_for_customer_id_ticket_expiry_and_note(): void

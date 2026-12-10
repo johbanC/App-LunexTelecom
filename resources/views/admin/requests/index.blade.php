@@ -10,7 +10,7 @@
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold">Solicitudes de imágenes</h1>
-            <p class="mt-1 text-sm text-slate-500">Cada solicitud genera un enlace para que el cliente suba fotos del error.</p>
+            <p class="mt-1 text-sm text-slate-500">Cada solicitud genera un enlace para que el cliente suba fotos o videos del error.</p>
         </div>
         <form method="GET" class="flex gap-2">
             @if ($status) <input type="hidden" name="status" value="{{ $status }}"> @endif
@@ -37,7 +37,7 @@
                     <th class="px-4 py-3">Ticket</th>
                     <th class="px-4 py-3">ID del cliente</th>
                     <th class="px-4 py-3">Estado</th>
-                    <th class="px-4 py-3">Imágenes</th>
+                    <th class="px-4 py-3">Archivos</th>
                     <th class="hidden px-4 py-3 md:table-cell">Creada</th>
                     <th class="hidden px-4 py-3 md:table-cell">Agente</th>
                     <th class="px-4 py-3"></th>
