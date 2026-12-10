@@ -7,9 +7,9 @@ use Illuminate\Console\Command;
 
 class ResetAgentPassword extends Command
 {
-    protected $signature = 'agents:password {email : Correo del agente} {--password= : Nueva contraseña (si se omite, se pregunta)}';
+    protected $signature = 'agents:password {email : Correo del agente} {--password= : Nueva contraseña (si se omite, se pregunta)} {--final : Contraseña definitiva: no obliga a cambiarla al próximo ingreso}';
 
-    protected $description = 'Cambia la contraseña de un agente existente';
+    protected $description = 'Restablece la contraseña de un agente (temporal: deberá cambiarla al ingresar)';
 
     public function handle(): int
     {
@@ -29,9 +29,12 @@ class ResetAgentPassword extends Command
             return self::FAILURE;
         }
 
-        $user->update(['password' => $password]);
+        $user->update(['password' => $password, 'must_change_password' => ! $this->option('final')]);
 
         $this->info('Contraseña actualizada para '.$user->email);
+        if (! $this->option('final')) {
+            $this->line('Deberá cambiarla al iniciar sesión.');
+        }
 
         return self::SUCCESS;
     }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ImageRequestController;
 use App\Http\Controllers\Admin\UploadFileController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\PublicUploadController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,8 +22,14 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 
+// ---- Password change (forced on first login when the agent has a temporary password) ----
+Route::middleware(['auth', 'password.changed'])->group(function () {
+    Route::get('cambiar-clave', [PasswordChangeController::class, 'edit'])->name('password.change');
+    Route::put('cambiar-clave', [PasswordChangeController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
+});
+
 // ---- Agent panel ----
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'password.changed'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('solicitudes', [ImageRequestController::class, 'index'])->name('requests.index');
     Route::get('solicitudes/crear', [ImageRequestController::class, 'create'])->name('requests.create');
     Route::post('solicitudes', [ImageRequestController::class, 'store'])->name('requests.store');

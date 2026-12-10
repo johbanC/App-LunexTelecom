@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Validator;
 
 class CreateAgent extends Command
 {
-    protected $signature = 'agents:create {name : Nombre del agente} {email : Correo con el que inicia sesión} {--password= : Contraseña (si se omite, se pregunta)}';
+    protected $signature = 'agents:create {name : Nombre del agente} {email : Correo con el que inicia sesión} {--password= : Contraseña temporal (si se omite, se pregunta)} {--final : La contraseña es definitiva: no obliga a cambiarla al primer ingreso}';
 
-    protected $description = 'Crea un agente que puede entrar al panel de solicitudes de imágenes';
+    protected $description = 'Crea un agente (con contraseña temporal que debe cambiar al primer ingreso)';
 
     public function handle(): int
     {
@@ -29,9 +29,17 @@ class CreateAgent extends Command
             return self::FAILURE;
         }
 
-        User::create(['name' => $this->argument('name'), 'email' => $this->argument('email'), 'password' => $password]);
+        User::create([
+            'name' => $this->argument('name'),
+            'email' => $this->argument('email'),
+            'password' => $password,
+            'must_change_password' => ! $this->option('final'),
+        ]);
 
         $this->info('Agente creado: '.$this->argument('email'));
+        if (! $this->option('final')) {
+            $this->line('Deberá cambiar la contraseña al iniciar sesión por primera vez.');
+        }
 
         return self::SUCCESS;
     }

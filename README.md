@@ -39,6 +39,11 @@ php artisan serve
 
 No hay registro público: los agentes se crean solo con `php artisan agents:create`.
 
+La contraseña con la que se crea un agente es **temporal**: al iniciar sesión por primera vez el sistema le obliga a
+elegir una nueva (mínimo 8 caracteres, con letras y números) antes de usar el panel. Lo mismo ocurre cuando se
+restablece con `php artisan agents:password correo`. Para una contraseña definitiva, añade `--final` a cualquiera de los
+dos comandos. Cualquier agente puede cambiarla cuando quiera haciendo clic en su nombre, arriba a la derecha.
+
 ## Decisiones de seguridad
 
 - El enlace usa un UUID v4 no adivinable, vence (1–30 días) y se puede cancelar o extender.
